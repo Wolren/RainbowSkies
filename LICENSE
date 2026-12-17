@@ -1,0 +1,88 @@
+# RainbowSkies Proprietary License
+
+Version 1.0, 16 December 2026
+
+Copyright (c) 2026 Wolren. All rights reserved.
+
+Project: https://github.com/Wolren
+
+By downloading, installing, or using RainbowSkies (the "Pack"), you agree to the terms of this License. If you do not agree, do not use the Pack.
+
+## 1. Definitions
+
+"Licensor" means Wolren, the author and copyright holder of the Pack.
+
+"Pack" means the RainbowSkies shaderpack and all of its contents, including shader source code, compiled files, assets, documentation, and metadata, excluding Third-Party Components.
+
+"Modified Version" means any version of the Pack that you alter, adapt, translate, or combine with other material.
+
+"Personal Noncommercial Use" means use by an individual for personal, non-commercial purposes, including private modification on devices that the individual owns or controls. Personal Noncommercial Use does not include any use for commercial advantage or monetary compensation.
+
+"Commercial Use" means any use of the Pack for commercial advantage or monetary compensation, including sale, paid download, paid access, advertising-supported or subscription-based distribution of the Pack, or inclusion of the Pack in a paid product or service.
+
+"Redistribution" means copying, uploading, publishing, sublicensing, selling, renting, leasing, lending, or otherwise making the Pack or any Modified Version available to any third party, including through Modrinth, CurseForge, GitHub releases or forks, modpack bundles, or any other public channel.
+
+"Third-Party Components" means third-party code, specifications, techniques, and materials identified in NOTICE or the Pack's documentation, including the components listed under "Third-party code" in NOTICE.
+
+"Written Permission" means prior, express authorization issued in writing by Licensor, including permission issued through Licensor's verified GitHub account, that identifies the permitted use and its scope.
+
+## 2. License Grant
+
+Subject to the terms of this License, Licensor grants you a limited, personal, non-exclusive, non-transferable, royalty-free, revocable license to:
+
+- download, install, and use the Pack for Personal Noncommercial Use; and
+- modify the Pack for your own private Personal Noncommercial Use.
+
+All rights not expressly granted in this License are reserved by Licensor.
+
+## 3. Conditions and Restrictions
+
+You must not, without prior Written Permission from Licensor:
+
+- Redistribute the Pack or any Modified Version;
+- use the Pack or any Modified Version for Commercial Use;
+- sublicense, sell, rent, lease, lend, or transfer the Pack or any rights in it;
+- remove, alter, or obscure any copyright, license, notice, or proprietary marking in the Pack; or
+- present the Pack or any Modified Version as an official RainbowSkies release or in a way that suggests endorsement, sponsorship, or affiliation with Licensor.
+
+A Modified Version may be used only for private Personal Noncommercial Use. Any permission to Redistribute a Modified Version applies only to the specific distribution identified in the Written Permission and only if the recipient receives this License and NOTICE.
+
+## 4. Screenshots and Gameplay Videos
+
+Screenshots, videos, streams, and other recordings that show gameplay with the Pack installed are permitted and are not Redistribution. This permission does not allow you to sell, paywall, or otherwise distribute the Pack or any Modified Version, or to offer a copy of the Pack as a download.
+
+## 5. Ownership
+
+Licensor retains all right, title, and interest in the Pack and in all copies of the Pack, including all intellectual property rights, except for Third-Party Components. This License grants you only the limited rights expressly stated above. No ownership rights are transferred to you. You must preserve all copyright and attribution notices in the Pack.
+
+## 6. Third-Party Components and Independent Work
+
+The Pack includes or builds on third-party code, standards, techniques, and ideas identified in NOTICE and the Pack's documentation. Third-Party Components remain under their respective licenses and are excluded from the ownership claim in Section 5 to the extent required by those licenses. Nothing in this License limits rights you receive under a Third-Party Component's license. See NOTICE for the applicable notices and license texts.
+
+RainbowSkies is an independent work. Early design exploration studied lighting, atmospheric, and exposure behavior in existing shader projects. All code in this release is original or used under the permissive licenses identified in NOTICE. No source code from any proprietary shaderpack is included.
+
+## 7. Name and Logo
+
+The RainbowSkies name and logo are the property of Licensor. You must not use them in a way that suggests endorsement, sponsorship, or an official release without prior Written Permission, including in the name of a Modified Version or a distribution.
+
+## 8. Permission Requests
+
+Requests for Redistribution, Commercial Use, or any other exception must be sent in writing through Licensor's GitHub profile at https://github.com/Wolren. Licensor may grant, condition, refuse, or withdraw permission for future distributions in its discretion. Permission is valid only for the scope stated in the Written Permission and does not imply endorsement or official status.
+
+## 9. Term and Termination
+
+This License is effective until terminated. Your rights under this License terminate automatically if you breach any term. Licensor may also terminate this License by written notice. On termination, you must stop using the Pack and delete all copies in your possession or control. Sections 5 through 12 survive termination.
+
+## 10. Disclaimer of Warranties
+
+THE PACK IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, AND UNINTERRUPTED OR ERROR-FREE OPERATION. Licensor does not warrant that the Pack will meet your requirements or that defects in the Pack will be corrected. You use the Pack at your own risk. Some jurisdictions do not allow the exclusion of certain warranties, so some of the exclusions above may not apply to you.
+
+## 11. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, GOODWILL, OR BUSINESS OPPORTUNITY, ARISING OUT OF OR RELATED TO THIS LICENSE OR THE PACK, WHETHER BASED IN CONTRACT, TORT, NEGLIGENCE, STRICT LIABILITY, OR OTHERWISE, EVEN IF LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. Some jurisdictions do not allow the exclusion or limitation of certain damages, so some of the limitations above may not apply to you.
+
+## 12. General
+
+If any provision of this License is held invalid or unenforceable, that provision will be limited to the minimum extent necessary, and the remaining provisions will remain in full force and effect. A failure by Licensor to enforce any provision is not a waiver of the right to enforce it later. This License and NOTICE constitute the entire agreement between you and Licensor concerning the Pack and supersede any prior or contemporaneous understanding on that subject. You may not assign or transfer this License without Licensor's prior Written Permission. Headings are for convenience only.
+
+Licensor contact: https://github.com/Wolren

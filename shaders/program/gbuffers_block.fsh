@@ -91,8 +91,8 @@ void main() {
     vec3 lmap = lmapSmooth(lightmap, lmcoord, pal);
     color.rgb *= lmap;
 
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.0), 0.0, 1.0), 2.0);
-    float night = 1.0 - smoothstep(-0.12, 0.0, sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
 
     color.rgb *= 1.0 + twilight * vec3(0.06, 0.02, -0.05);
     color.rgb *= 1.0 - night * vec3(0.08, 0.06, -0.08);

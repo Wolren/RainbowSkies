@@ -9,6 +9,7 @@ uniform sampler2D depthtex0;
 uniform float alphaTestRef = 0.1;
 uniform vec3 sunPosition;
 uniform vec3 fogColor;
+uniform float rainStrength;
 uniform mat4 gbufferProjectionInverse;
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
@@ -70,7 +71,7 @@ void main() {
 
 
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
-    float day = smoothstep(-0.05, 0.12, sunY);
+    float day = skyDayAmount(sunY);
     float skyBlendW = smoothstep(0.02, 0.20, decodeLightmap(lmcoord).y);
     float sunYW = mix(0.35, sunY, skyBlendW);
     float dayW = mix(1.0, day, skyBlendW);
@@ -100,7 +101,9 @@ void main() {
     if (reflAmt > 0.0) {
         vec3 r = reflect(nViewPos, n);
         vec3 rWorld = normalize((gbufferModelViewInverse * vec4(r, 0.0)).xyz);
-        skyRefl = flagSkyColor(rWorld, pal, sunYW, 1.7 * WATER_REFLECTION_STRENGTH, fogColor);
+        vec3 sunDirWorld = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
+        skyRefl = flagSkyColor(rWorld, sunDirWorld, pal, sunYW, 1.7 * WATER_REFLECTION_STRENGTH, fogColor);
+        skyRefl = skyWeather(skyRefl, rWorld, sunYW, rainStrength);
     }
 #else
     // Water in other dimensions reflects its own sky.

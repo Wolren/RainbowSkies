@@ -71,7 +71,7 @@ const bool shadowHardwareFiltering1 = true;
 #define FILM_GRAIN_STRENGTH 1.0 // [0.0 0.25 0.5 0.625 0.75 0.875 1.0 1.25 1.5 1.75 2.0 2.5 3.0 3.5 4 4.5 5] How much grain sits over the finished frame
 #define STARS // Procedural pastel stars added after tonemapping
 #define STARS_STRENGTH 2.5 // [0 0.125 0.25 0.375 0.5 0.625 0.75 0.875 1.0 1.125 1.25 1.375 1.5 1.75 2.0 2.25 2.5 2.75 3.0 3.5 4.0 4.5 5.0 5.5 6 6.5 7] How bright the procedural night stars shine
-#define STAR_DENSITY 0.985 // [0.84 0.855 0.87 0.885 0.90 0.915 0.93 0.94 0.95 0.96 0.97 0.9775 0.985 0.9875 0.99 0.9925 0.995] Star cell share
+#define STAR_DENSITY 0.93 // [0.84 0.855 0.87 0.885 0.90 0.915 0.93 0.94 0.95 0.96 0.97 0.9775 0.985 0.9875 0.99 0.9925 0.995] Multiplier for star coverage
 #define CELESTIAL_DISCS // Drawn sun and moon discs, with true moon phases
 #define SUN_RADIUS 4.0 // [0 0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.25 2.5 2.75 3.0 3.25 3.5 3.75 4.0 4.25 4.5 4.75 5.0 5.5 6.0 6.5 7.0 7.5 8.0 9 10.0 11 12.0 13 14 15 16] Angular size of the sun disc, in degrees
 #define MOON_RADIUS 4.5 // [0 0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.25 2.5 2.75 3.0 3.25 3.5 3.75 4.0 4.25 4.5 4.75 5.0 5.5 6.0 6.5 7.0 7.5 8.0 9 10.0 11 12.0 13 14 15 16] Angular size of the moon disc, in degrees
@@ -168,8 +168,15 @@ const bool shadowHardwareFiltering1 = true;
 #define NETHER_LAVA_HALO 1.5 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6 6.5 7] Lava bloom shining through the Nether murk
 #define NETHER_FOG_MODE 1 // [0 1] Sealed murk (0) or aerial visibility (1)
 
-#define END_SKY_BRIGHTNESS 1.0 // [0 0.125 0.25 0.375 0.5 0.625 0.75 0.875 1.0 1.125 1.25 1.375 1.5 1.75 2.0 2.25 2.5 2.75 3] How bright the End sky dome appears
-#define END_SKY_PALETTE 0.0 // [0.0 0.075 0.15 0.225 0.3 0.4 0.5 0.625 0.75 0.875 1.0 1.125 1.25 1.375 1.5] Lava river pulled toward flag average colour
+#define END_SKY_BRIGHTNESS 1.0 // [0 0.125 0.25 0.375 0.5 0.625 0.75 0.875 1.0 1.125 1.25 1.375 1.5 1.75 2.0 2.25 2.5 2.75 3] How bright the End aurora sky appears
+#define END_SKY_PALETTE 1.0 // [0.0 0.075 0.15 0.225 0.3 0.4 0.5 0.625 0.75 0.875 1.0 1.125 1.25 1.375 1.5] Flag colour strength on the End aurora
+#define END_BLACK_HOLE // Pride-coloured black hole in the End sky
+#define END_BLACK_HOLE_SIZE 1.25 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.5] End black hole size multiplier
+#define END_BLACK_HOLE_BRIGHTNESS 1.5 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 2.5] End black hole brightness
+#define END_BLACK_HOLE_YAW -15.0 // [-180 -165 -150 -135 -120 -105 -90 -75 -60 -45 -30 -15 0 15 30 45 60 75 90 105 120 135 150 165 180] Horizontal black hole angle in degrees, zero faces negative Z
+#define END_BLACK_HOLE_PITCH 20.0 // [-20 -10 0 10 20 30 40 50 60 70 80 90] Vertical black hole angle in degrees above the horizon
+#define END_BLACK_HOLE_TILT -15.0 // [-75 -60 -45 -30 -15 0 15 30 45 60 75] Black hole accretion disk tilt in degrees
+#define END_BLACK_HOLE_SPIN 1.5 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0] Black hole colour swirl speed
 #define NIGHT_FOG_DISTANCE 80 // [16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80 84 88 92 96 103 110 115 120 124 128 136 144 152 160 168 176 184 192 200 208 216 224 240 256 272 288 304 320 352 384 416 448 480 512 544 576 608 640] Distance where night mist seals visibility
 #define FOG_DENSITY 0.004 // [0.0 0.001 0.002 0.0025 0.003 0.0035 0.004 0.0045 0.005 0.0055 0.006 0.007 0.008 0.009 0.010 0.012 0.014 0.017 0.020 0.023 0.026 0.029 0.032] Distance fog density by day, Overworld and End
 #define RAIN_FOG_BOOST 0.6 // [0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.8 0.9 1.0 1.25 1.5 1.75 2.0] Extra day fog density while it rains

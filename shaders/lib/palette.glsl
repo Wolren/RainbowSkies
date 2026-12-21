@@ -17,7 +17,7 @@ int flagSize(int pal) {
     if (pal == 14) return 5;
     if (pal == 15) return 8;
     if (pal == 16) return 7;
-    if (pal == 18) return 3;
+    if (pal == 18) return 5;
     if (pal == 19) return 5;
     if (pal == 21) return 4;
     if (pal == 22) return 4;
@@ -147,9 +147,11 @@ vec3 flagColorBase(int pal, int i) {
         return vec3(0.353, 0.176, 0.075);
     }
     if (pal == 18) {
-        if (i == 0)  return vec3(0.086, 0.478, 0.286);
-        if (i == 1)  return vec3(1.0, 1.0, 1.0);
-        return vec3(0.349, 0.235, 0.561);
+        if (i == 0)  return vec3(0.361, 0.235, 0.149);
+        if (i == 1)  return vec3(0.627, 0.443, 0.318);
+        if (i == 2)  return vec3(0.424, 0.776, 0.396);
+        if (i == 3)  return vec3(0.580, 0.933, 0.557);
+        return vec3(1.0, 0.953, 0.506);
     }
     if (pal == 19) {
         if (i == 0)  return vec3(0.886, 0.549, 0.0);
@@ -436,9 +438,11 @@ vec3 flagColor(int pal, int i) {
         return vec3(0.52305, 0.323025, 0.221321);
     }
     if (pal == 18) {
-        if (i == 0)  return vec3(0.209216, 0.569141, 0.367357);
-        if (i == 1)  return vec3(0.76291, 0.76291, 0.76291);
-        return vec3(0.478828, 0.367598, 0.71564);
+        if (i == 0)  return vec3(0.527075, 0.385054, 0.291396);
+        if (i == 1)  return vec3(0.672243, 0.484153, 0.356991);
+        if (i == 2)  return vec3(0.367351, 0.714128, 0.341101);
+        if (i == 3)  return vec3(0.478616, 0.823511, 0.458084);
+        return vec3(0.742072, 0.694601, 0.25021);
     }
     if (pal == 19) {
         if (i == 0)  return vec3(0.845653, 0.513111, 0.0);
@@ -662,9 +666,11 @@ vec3 flagColor(int pal, int i) {
         return vec3(0.498185, 0.290391, 0.216486);
     }
     if (pal == 18) {
-        if (i == 0)  return vec3(0.0, 0.575865, 0.450307);
-        if (i == 1)  return vec3(0.76291, 0.76291, 0.76291);
-        return vec3(0.534023, 0.347238, 0.677594);
+        if (i == 0)  return vec3(0.532071, 0.381294, 0.300335);
+        if (i == 1)  return vec3(0.692663, 0.491818, 0.380547);
+        if (i == 2)  return vec3(0.231262, 0.759444, 0.511612);
+        if (i == 3)  return vec3(0.0, 0.615031, 0.386195);
+        return vec3(0.745665, 0.7679, 0.336511);
     }
     if (pal == 19) {
         if (i == 0)  return vec3(0.839995, 0.515074, 0.079151);
@@ -791,7 +797,7 @@ vec3 avgFlagColor(int pal) {
     if (pal == 14) return vec3(0.693759561, 0.580888391, 0.624097228);
     if (pal == 15) return vec3(0.567840397, 0.432553619, 0.334049016);
     if (pal == 16) return vec3(0.672775269, 0.492437601, 0.368945301);
-    if (pal == 18) return vec3(0.48365131, 0.566549718, 0.615302324);
+    if (pal == 18) return vec3(0.557471395, 0.620289445, 0.339556396);
     if (pal == 19) return vec3(0.60526526, 0.598439991, 0.423255205);
     if (pal == 21) return vec3(0.776834965, 0.493651986, 0.66768378);
     if (pal == 22) return vec3(0.561674774, 0.69813323, 0.490621001);
@@ -825,7 +831,7 @@ vec3 avgFlagColor(int pal) {
     if (pal == 14) return vec3(0.674048066, 0.586218596, 0.63304019);
     if (pal == 15) return vec3(0.527406514, 0.431565613, 0.380277872);
     if (pal == 16) return vec3(0.677888215, 0.488223881, 0.384404719);
-    if (pal == 18) return vec3(0.432310969, 0.562004328, 0.630270302);
+    if (pal == 18) return vec3(0.440332234, 0.603097379, 0.383039981);
     if (pal == 19) return vec3(0.548830807, 0.569207788, 0.434145391);
     if (pal == 21) return vec3(0.775844991, 0.486781746, 0.643313468);
     if (pal == 22) return vec3(0.483265519, 0.705029488, 0.527681231);
@@ -859,7 +865,7 @@ vec3 avgFlagColor(int pal) {
     if (pal == 14) return vec3(0.807600021, 0.692799985, 0.721599996);
     if (pal == 15) return vec3(0.500250041, 0.309374988, 0.273499995);
     if (pal == 16) return vec3(0.64142859, 0.472285688, 0.342571467);
-    if (pal == 18) return vec3(0.478333324, 0.57099998, 0.615666687);
+    if (pal == 18) return vec3(0.598399997, 0.668000042, 0.385200024);
     if (pal == 19) return vec3(0.663999975, 0.651000023, 0.439999968);
     if (pal == 21) return vec3(0.829249978, 0.536249995, 0.723749995);
     if (pal == 22) return vec3(0.661749959, 0.804749966, 0.584500015);
@@ -899,7 +905,7 @@ vec3 avgFlagColor8(int pal) {
     if (pal == 14) return vec3(0.693759561, 0.580888391, 0.624097228);
     if (pal == 15) return vec3(0.567840397, 0.432553619, 0.334049016);
     if (pal == 16) return vec3(0.672775269, 0.492437601, 0.368945301);
-    if (pal == 18) return vec3(0.48365131, 0.566549718, 0.615302324);
+    if (pal == 18) return vec3(0.557471395, 0.620289445, 0.339556396);
     if (pal == 19) return vec3(0.60526526, 0.598439991, 0.423255205);
     if (pal == 21) return vec3(0.776834965, 0.493651986, 0.66768378);
     if (pal == 22) return vec3(0.561674774, 0.69813323, 0.490621001);
@@ -933,7 +939,7 @@ vec3 avgFlagColor8(int pal) {
     if (pal == 14) return vec3(0.674048066, 0.586218596, 0.63304019);
     if (pal == 15) return vec3(0.527406514, 0.431565613, 0.380277872);
     if (pal == 16) return vec3(0.677888215, 0.488223881, 0.384404719);
-    if (pal == 18) return vec3(0.432310969, 0.562004328, 0.630270302);
+    if (pal == 18) return vec3(0.440332234, 0.603097379, 0.383039981);
     if (pal == 19) return vec3(0.548830807, 0.569207788, 0.434145391);
     if (pal == 21) return vec3(0.775844991, 0.486781746, 0.643313468);
     if (pal == 22) return vec3(0.483265519, 0.705029488, 0.527681231);
@@ -967,7 +973,7 @@ vec3 avgFlagColor8(int pal) {
     if (pal == 14) return vec3(0.807600021, 0.692799985, 0.721599996);
     if (pal == 15) return vec3(0.500250041, 0.309374988, 0.273499995);
     if (pal == 16) return vec3(0.64142859, 0.472285688, 0.342571467);
-    if (pal == 18) return vec3(0.478333324, 0.57099998, 0.615666687);
+    if (pal == 18) return vec3(0.598399997, 0.668000042, 0.385200024);
     if (pal == 19) return vec3(0.663999975, 0.651000023, 0.439999968);
     if (pal == 21) return vec3(0.829249978, 0.536249995, 0.723749995);
     if (pal == 22) return vec3(0.661749959, 0.804749966, 0.584500015);
@@ -1037,10 +1043,41 @@ vec3 flagTintLumaStatic(vec3 albedo, int pal, vec3 worldPos, float scale, float 
     return mix(albedo, albedo * tint, clamp(amount, 0.0, 1.0));
 }
 
+vec3 flagReadableColor(int pal, float t, float lift) {
+    vec3 c = flagGradient(pal, clamp(t, 0.0, 0.9999));
+    c = mix(max(c, vec3(0.08)), vec3(1.0), clamp(lift, 0.0, 1.0));
+    return c / max(lightmapLuminance(c), 0.05);
+}
+
 vec3 flagNightHue(int pal, float t) {
     vec3 c = max(flagGradient(pal, clamp(t, 0.0, 0.9999)), vec3(0.08));
     c /= max(lightmapLuminance(c), 0.05);
     return clamp(c, vec3(0.15), vec3(3.0));
+}
+
+vec3 nightPaletteAccent(int pal) {
+    vec3 best = vec3(0.0);
+    float bestScore = -1.0;
+    for (int i = 0; i < 3; i++) {
+        float t = i == 0 ? 0.16 : (i == 1 ? 0.50 : 0.84);
+        vec3 c = flagGradient(pal, t);
+        float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+        float cool = clamp((c.b - c.r) * 1.5 + 0.25, 0.0, 1.0);
+        float score = chroma * (0.65 + 0.55 * cool) + 0.10 * clamp(chroma * 2.0, 0.0, 1.0) * lightmapLuminance(c);
+        if (score > bestScore) {
+            bestScore = score;
+            best = c;
+        }
+    }
+    best = max(best, vec3(0.08));
+    return best / max(lightmapLuminance(best), 0.05);
+}
+
+vec3 nightAccentTint(int pal, float amount) {
+    vec3 accent = clamp(nightPaletteAccent(pal), vec3(0.25), vec3(2.2));
+    accent /= max(lightmapLuminance(accent), 0.05);
+    float k = clamp(amount * clamp(NIGHT_PALETTE, 0.0, 1.2), 0.0, 0.9);
+    return mix(vec3(1.0), accent, k);
 }
 
 #ifdef RAINBOW_AFTER_RAIN

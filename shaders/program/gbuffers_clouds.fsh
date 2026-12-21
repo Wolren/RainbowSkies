@@ -12,6 +12,7 @@ uniform mat4 gbufferProjectionInverse;
 #endif
 uniform float viewWidth;
 uniform float viewHeight;
+uniform float rainStrength;
 
 in vec3 worldPos;
 
@@ -58,8 +59,9 @@ void main() {
 
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
     int pal = activeFlagPalette(sunY);
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.5), 0.0, 1.0), 2.0);
-    float night = 1.0 - smoothstep(-0.15, 0.0, sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
+    float rainAmt = smoothstep(0.05, 0.80, rainStrength);
 
     color.rgb *= 1.0 - night * vec3(0.70, 0.70, 0.55);
 
@@ -68,6 +70,9 @@ void main() {
 
     float h = fract((worldPos.x * 0.03 + worldPos.z * 0.015 + frameTimeCounter * 0.012) * 0.5);
     color.rgb = mix(color.rgb, color.rgb * flagGradient(pal, h * flagArcScale(pal)), flagTintAmount(0.08 * twilight * smoothstep(0.15, 0.5, color.r)));
+    float cloudLum = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+    vec3 rainyCloud = mix(vec3(cloudLum), color.rgb, 0.30) * vec3(0.84, 0.90, 1.04) * 0.68;
+    color.rgb = mix(color.rgb, rainyCloud, rainAmt * 0.85);
 
 #ifdef CLOUD_SILVER_LINING
     const float silverE = 3.0;

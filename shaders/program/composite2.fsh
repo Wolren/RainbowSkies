@@ -43,68 +43,53 @@ float mistPuff(vec3 p) {
     return (fine * fine * 12.0 + coarse * coarse * 8.0) * 0.65;
 }
 
-vec2 nightDeckProfile(float uRaw) {
-    float uH = clamp(uRaw, 0.0, 1.0);
-    float hgt = (0.75 + 0.45 * smoothstep(0.0, 0.55, uH)) * (1.0 - 0.60 * smoothstep(0.75, 1.0, uH));
-    hgt *= 1.0 - smoothstep(1.0, 1.6, uRaw);
-    return vec2(hgt, uH);
+float nightDeckDensity(float belowTop) {
+    float h = clamp(belowTop, 0.0, 1.0);
+    return smoothstep(0.0, 0.50, h) * (0.72 + 0.28 * h);
 }
 
-// Mist deck rides 24 blocks at eye level.
-void nightFog(vec3 viewDir, float worldDist, float openness, float sunY, int pal,
+void nightFog(vec3 viewDir, float worldDist, float openness, float sunY, int pal, vec3 sunDirW,
               inout vec3 scattered, inout float transmittance) {
-    float nightAmt = 1.0 - smoothstep(-0.02, 0.15, sunY);
+    float nightAmt = skyNightAmount(sunY);
     float hazePresence = smoothstep(0.0, 0.02, NIGHT_HAZE);
     if (nightAmt < 0.01 || NIGHT_FOG_STRENGTH < 0.001 || hazePresence < 0.001) return;
 
-    float sigma = NIGHT_FOG_STRENGTH * 3.2 / max(float(NIGHT_FOG_DISTANCE), 1.0) * hazePresence;
+    float sigma = NIGHT_FOG_STRENGTH * 3.0 / max(float(NIGHT_FOG_DISTANCE), 1.0) * hazePresence;
     float limit = min(worldDist, NIGHT_FOG_DISTANCE * 2.0);
     if (limit < 1.0) return;
 
     vec3 wdir = (gbufferModelViewInverse * vec4(viewDir, 0.0)).xyz;
     float fogSun = min(sunY, -0.30);
-    vec3 fogDir = normalize(vec3(wdir.x, clamp(wdir.y, 0.0, 1.0) * 0.35 + 0.05, wdir.z));
-    vec3 airBase = pow(max(flagSkyColor(fogDir, pal, fogSun, 1.0, fogColor), vec3(0.0)), vec3(2.2));
-    float airLevel = pow(max(dot(airBase, vec3(0.2126, 0.7152, 0.0722)), 0.0), 0.55) * (9.0 * NIGHT_HAZE) * (0.35 + 0.65 * NIGHT_FOG_STRENGTH);
-    airLevel = min(airLevel, 1.2);
-    float az = (abs(wdir.x) + abs(wdir.z) > 1e-4) ? atan(wdir.z, wdir.x) * 0.15915494 : 0.0;
-    float azC = 0.5 + 0.5 * cos(az * 6.2831853);
-    float azS = 0.5 + 0.5 * sin(az * 6.2831853);
-    float hueWalk = (azC * 0.55 + azS * 0.30) * (1.0 - 0.35 * NIGHT_PALETTE);
-    vec3 hueLow = mix(vec3(1.0), max(flagGradient(pal, min(0.08 + hueWalk, 0.9999)), vec3(0.03)), NIGHT_PALETTE);
-    vec3 hueHigh = mix(vec3(1.0), max(flagGradient(pal, min(0.38 + hueWalk * 0.95, 0.9999)), vec3(0.03)), NIGHT_PALETTE);
-    hueLow /= max(dot(hueLow, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
-    hueHigh /= max(dot(hueHigh, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
+    vec3 fogDir = normalize(vec3(wdir.x, clamp(wdir.y, 0.0, 1.0) * 0.30 + 0.035, wdir.z));
+    vec3 skyHorizon = flagSkyColor(fogDir, sunDirW, pal, fogSun, 1.0, fogColor);
+    vec3 airCol = pow(max(skyHorizon, vec3(0.0)), vec3(2.2));
+    float airLum = max(dot(airCol, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    airCol = mix(vec3(airLum) * vec3(0.95, 0.98, 1.05), airCol, 0.90);
+    float hazeLevel = clamp(NIGHT_HAZE / 0.05, 0.0, 4.0);
+    airCol *= hazeLevel * (0.62 + 0.42 * clamp(NIGHT_FOG_STRENGTH, 0.0, 2.0));
     float moonUp = smoothstep(-0.05, 0.12, (gbufferModelViewInverse * vec4(normalize(moonPosition), 0.0)).y);
-    float phase = 1.0 + 1.6 * pow(clamp(dot(viewDir, normalize(moonPosition)), 0.0, 1.0), 6.0) * moonUp;
+    float phase = 1.0 + 0.75 * pow(clamp(dot(viewDir, normalize(moonPosition)), 0.0, 1.0), 6.0) * moonUp;
 
-    vec3 accentAdj = flagNightHue(pal, min(0.17 + hueWalk * 1.25, 0.9999));
-    vec3 hueLowA = mix(hueLow, accentAdj, NIGHT_PALETTE * 0.45);
-    vec3 hueHighA = mix(hueHigh, accentAdj, NIGHT_PALETTE * 0.45);
     const int NIGHT_STEPS = 12;
     float tau = 0.0;
-    float heightSum = 0.0;
-    float heightUSum = 0.0;
     float wind = frameTimeCounter * 0.02;
+    float deckH = max(float(NIGHT_FOG_CEILING), 1.0);
+    float topY = 63.0 + deckH;
     for (int i = 0; i < NIGHT_STEPS; i++) {
         float f = (float(i) + 0.5) / float(NIGHT_STEPS);
         float t = limit * f * f;
         float dt = limit * 2.0 * f / float(NIGHT_STEPS);
         vec3 wp = cameraPosition + wdir * t;
-        vec2 deck = nightDeckProfile((wp.y - (cameraPosition.y - 6.0)) / max(NIGHT_FOG_CEILING + 6.0, 1.0));
+        float deck = nightDeckDensity((topY - wp.y) / deckH);
+        if (deck <= 0.001) continue;
         float puff = mistPuff(wp + vec3(wind, wind * 0.15, -wind * 0.7));
         float bank = smoothstep(0.32, 0.72, texture(noisetex, (wp.xz + vec2(wind, -wind * 0.7)) * 0.012).g);
-        float dens = 0.30 + (pow(puff, 1.5) * 2.0 + puff * 0.5) * (0.45 + 0.55 * bank);
-        tau += sigma * deck.x * dens * dt;
-        heightSum += deck.x * dt;
-        heightUSum += deck.x * deck.y * dt;
+        float dens = 0.40 + (pow(puff, 1.5) * 1.6 + puff * 0.35) * (0.55 + 0.45 * bank);
+        tau += sigma * deck * dens * dt;
     }
 
-    float uAvg = heightSum > 1e-4 ? heightUSum / heightSum : 0.5;
     float fogAmt = 1.0 - exp(-tau);
-    vec3 hue = mix(hueLowA, hueHighA, uAvg);
-    hue *= vec3(0.92, 0.96, 1.06);
-    scattered += hue * (airLevel * phase) * fogAmt * transmittance * nightAmt * openness;
+    scattered += airCol * phase * fogAmt * transmittance * nightAmt * openness;
     transmittance *= exp(-tau);
 }
 
@@ -126,11 +111,12 @@ void main() {
         vec3 viewDir = normalize(screenToView(texcoord, 1.0));
         float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
         int pal = activeFlagPalette(sunY);
+        vec3 sunDirW = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
 
         bool isSky = z0 >= 0.9999;
         float worldDist = isSky ? NIGHT_FOG_DISTANCE * 2.0 : length(screenToView(texcoord, z0));
         float openness = isSky ? 1.0 : smoothstep(0.03, 0.16, maskTex.a);
-        nightFog(viewDir, worldDist, openness, sunY, pal, scattered, transmittance);
+        nightFog(viewDir, worldDist, openness, sunY, pal, sunDirW, scattered, transmittance);
 
         #ifdef VOLUMETRICS
         {
@@ -138,12 +124,14 @@ void main() {
             float voL = clamp(dot(viewDir, sunDirView), 0.0, 1.0);
             if (voL >= 0.02) {
                 float voLGate = pow(voL, 1.2);
-                float day = smoothstep(-0.02, 0.15, sunY);
-                float twilight = pow(clamp(1.0 - abs(sunY * 3.5), 0.0, 1.0), 1.8);
-                float night = 1.0 - day;
+                float day = skyDayAmount(sunY);
+                float twilight = skyTwilightAmount(sunY);
+                float night = skyNightAmount(sunY);
 
                 vec3 shaftCol = vec3(1.0, 0.95, 0.88);
                 shaftCol = mix(shaftCol, flagGradient(pal, 0.85) * 0.55 + vec3(0.45), flagTintAmount(twilight * 0.45));
+                shaftCol = mix(shaftCol, vec3(1.0, 0.82, 0.62), skyGoldAmount(sunY) * 0.24);
+                shaftCol = mix(shaftCol, vec3(0.72, 0.80, 1.0), skyBlueHourAmount(sunY) * 0.30);
                 shaftCol = mix(shaftCol, vec3(0.35, 0.45, 0.75) * 0.35, night * 0.8);
 
                 float vlAmount = (day + twilight * 0.5 + night * 0.12) * (1.0 - rainStrength * 0.85);

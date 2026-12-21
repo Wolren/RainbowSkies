@@ -132,8 +132,9 @@ vec3 lensFlare(vec3 col, vec2 uv, int pal, float sunY, float twilight) {
 		ghostCol += flagColor(pal, i * 2 - 1) * g;
 	}
 
-	float day = smoothstep(-0.05, 0.15, sunY);
+	float day = skyDayAmount(sunY);
 	float power = (day * 0.30 + twilight * 0.55) * occ;
+	power *= 1.0 - smoothstep(0.05, 0.75, rainStrength) * 0.92;
 
 	col += (streak * vec3(1.0, 0.85, 0.65) * 0.35 + ghostCol * 0.22) * power * FLARE_STRENGTH;
 	return col;
@@ -167,7 +168,7 @@ void main() {
 
 #ifdef FIREFLIES
 #if DIM_OVERWORLD
-	float ffNightAmt = 1.0 - smoothstep(-0.02, 0.12, sunY);
+	float ffNightAmt = skyNightAmount(sunY);
 	if (isEyeInWater == 0 && ffNightAmt > 0.02) {
 #endif
 	vec2 eptex = vec2(1.0 / (viewWidth * POST_SCALE), 1.0 / (viewHeight * POST_SCALE));
@@ -243,9 +244,10 @@ float cloudTrans = 1.0;
 	}
 #endif
 
-	float day = smoothstep(-0.08, 0.15, sunY);
-	float night = 1.0 - day;
-	float twilight = pow(clamp(1.0 - abs(sunY * 3.5), 0.0, 1.0), 1.8);
+	float day = skyDayAmount(sunY);
+	float night = skyNightAmount(sunY);
+	float twilight = skyTwilightAmount(sunY);
+	float blueHour = skyBlueHourAmount(sunY);
 	float gradeDay = day;
 	float gradeNight = night;
 	float gradeTwilight = twilight;
@@ -253,9 +255,10 @@ float cloudTrans = 1.0;
 	gradeDay = 0.5;
 	gradeNight = 0.5;
 	gradeTwilight = 0.0;
+	blueHour = 0.0;
 	#endif
 
-	float nightAmt = 1.0 - smoothstep(-0.02, 0.15, sunY);
+	float nightAmt = skyNightAmount(sunY);
 #if DIM_SKY_FLAG
 	nightAmt *= smoothstep(0.08, 0.5, texture(colortex4, vec2(1.0 / viewWidth, 1.0 / viewHeight)).a);
 #else
@@ -278,35 +281,21 @@ float cloudTrans = 1.0;
 
 	col *= EXPOSURE;
 
-	float gradeDepth = texture(depthtex0, uv).r;
-	vec3 gradeView = screenToView(uv, gradeDepth);
-	float gradeT;
-	if (gradeDepth >= 0.9999) {
-		vec3 gradeDir = normalize((gbufferModelViewInverse * vec4(normalize(gradeView), 0.0)).xyz);
-		float az = (abs(gradeDir.x) + abs(gradeDir.z) > 1e-4) ? atan(gradeDir.z, gradeDir.x) * 0.15915494 : 0.0;
-		float azC = 0.5 + 0.5 * cos(az * 6.2831853);
-		float azS = 0.5 + 0.5 * sin(az * 6.2831853);
-		gradeT = min(azC * 0.60 + azS * 0.32 + gradeDir.y * 0.10, 0.9999);
-	} else {
-		vec3 gradeWorld = (gbufferModelViewInverse * vec4(gradeView, 1.0)).xyz + cameraPosition;
-		gradeT = flagFieldAt(vec3(gradeWorld.x, 0.0, gradeWorld.z), 2.2);
-	}
-	vec3 nightPaletteHue = flagNightHue(pal, gradeT);
-
-	float gradeLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-	float litShare = smoothstep(0.003, 0.06, gradeLum);
-	vec3 nightCool = vec3(0.86, 0.93, 1.06);
-	nightCool /= max(lightmapLuminance(nightCool), 0.05);
-	vec3 nightColor = mix(nightCool, nightPaletteHue, mix(0.65, 0.92, litShare));
-	vec3 nightGrade = mix(vec3(0.90, 0.94, 1.06), nightColor, nightAmt * NIGHT_PALETTE * 0.80);
+	vec3 nightAccent = nightAccentTint(pal, 0.35);
+	vec3 nightCool = vec3(0.97, 0.99, 1.02);
+	vec3 nightGrade = mix(nightCool, nightAccent, 0.55);
+	nightGrade /= max(lightmapLuminance(nightGrade), 0.05);
 	vec3 grade = mix(nightGrade, vec3(1.02, 1.0, 0.97), gradeDay);
 	grade = mix(grade, vec3(1.06, 0.94, 0.98), gradeTwilight * 0.5);
+	grade = mix(grade, vec3(0.91, 0.96, 1.09), blueHour * 0.45);
+	grade = mix(grade, vec3(0.93, 0.98, 1.07), smoothstep(0.05, 0.85, rainStrength) * 0.20);
 	col *= grade;
 
 	float shadowLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
 	float shadowGate = 1.0 - smoothstep(0.0, 0.12, shadowLum);
-	vec3 toeHue = mix(vec3(0.82, 0.90, 1.08), nightPaletteHue, 0.75);
-	col *= mix(vec3(1.0), toeHue, shadowGate * nightAmt * NIGHT_PALETTE * 0.50);
+	vec3 toeHue = nightAccentTint(pal, 0.45);
+	toeHue /= max(lightmapLuminance(toeHue), 0.05);
+	col *= mix(vec3(1.0), toeHue, shadowGate * nightAmt * 0.20);
 
 #ifdef EMITTER_BLOOM
 	col += texture(colortex8, uv).rgb * EMITTER_BLOOM_STRENGTH * 0.07; // composite8/9 sum 3 levels: 0.07 x 3 ~= 0.20. Raise EMITTER_BLOOM_STRENGTH.
@@ -381,14 +370,15 @@ float cloudTrans = 1.0;
 		vec3 moonDirW = normalize((gbufferModelViewInverse * vec4(moonDirView, 0.0)).xyz);
 		float moonUp = smoothstep(-0.10, 0.06, moonDirW.y);
 		float moonPhaseTerm = clamp(0.2 + 0.8 * cos(0.125 * 6.2831853 * float(moonPhase)), 0.0, 1.0);
-		vec3 moonTint = mix(vec3(1.0), mix(flagAccentVivid(pal), nightPaletteHue, 0.70), NIGHT_PALETTE);
+		vec3 moonTint = nightAccentTint(pal, 0.45);
+		moonTint /= max(lightmapLuminance(moonTint), 0.05);
 		vec3 starTint = moonTint;
 
 		float surfaceDepth = texture(depthtex0, uv).r;
 		float geometry = step(surfaceDepth, 0.9999) * (handPx ? 0.0 : 1.0);
 		float skyVis = clamp(texture(colortex2, uv).a, 0.0, 1.0);
 
-		float moonAmt = nightAmt * moonUp * moonPhaseTerm * (1.0 - rainStrength * 0.5);
+		float moonAmt = nightAmt * moonUp * moonPhaseTerm * (1.0 - rainStrength * 0.8);
 		float moonClear = 1.0;
 #if RS_VOLUMETRIC_CLOUDS == 1
 		{
@@ -420,7 +410,7 @@ float cloudTrans = 1.0;
 		col += moonTint * (MOONLIGHT_RIM * moonGate * rim);
 
 		float darkGate = 1.0 - smoothstep(0.02, 0.20, rcLum);
-		col += starTint * (STARLIGHT_AMBIENT * nightAmt * skyVis * cloudTrans * darkGate * geometry);
+		col += starTint * (STARLIGHT_AMBIENT * nightAmt * skyVis * cloudTrans * darkGate * geometry * (1.0 - rainStrength * 0.9));
 	}
 
 #ifdef DITHERING
@@ -473,9 +463,9 @@ float skyLight = (texture(depthtex0, uv).r >= 0.9999) ? 1.0 : clamp(texture(colo
 #ifdef STARS
 	{
 		#ifdef STATUS_EFFECTS
-						float starFade = (1.0 - smoothstep(-0.12, -0.02, sunY)) * (1.0 - nightVision);
+						float starFade = skyStarAmount(sunY) * (1.0 - rainStrength * 0.92) * (1.0 - nightVision);
 #else
-						float starFade = 1.0 - smoothstep(-0.12, -0.02, sunY); // Stars fade in once sunY drops below the horizon. Vanilla timing.
+						float starFade = skyStarAmount(sunY) * (1.0 - rainStrength * 0.92);
 #endif
 		if (starFade > 0.001) {
 			float depth = texture(depthtex0, uv).r;

@@ -51,9 +51,9 @@ vec2 rcBilinear3dRatio(vec3 src[4], vec3 dst, vec2 initRatio, int iters) {
     return ratio;
 }
 
-vec3 rcEnvColor(vec3 dir, float sunY, int pal, vec3 fogCol) {
+vec3 rcEnvColor(vec3 dir, vec3 sunDir, float sunY, int pal, vec3 fogCol) {
 #if defined(OVERWORLD) || defined(MODDED)
-    return flagSkyColor(dir, pal, sunY, RC_SKY_STRENGTH, fogCol);
+    return flagSkyColor(dir, sunDir, pal, sunY, RC_SKY_STRENGTH, fogCol);
 #else
     float up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
     return vec3(RC_SKY_R, RC_SKY_G, RC_SKY_B) * up * RC_SKY_STRENGTH;

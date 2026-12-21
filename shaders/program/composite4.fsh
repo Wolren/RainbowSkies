@@ -47,7 +47,7 @@ void main() {
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
     int pal = activeFlagPalette(sunY);
 
-    float nightAmt = 1.0 - smoothstep(-0.02, 0.12, sunY);
+    float nightAmt = skyNightAmount(sunY);
 
     vec3 acc = vec3(0.0);
     if (isEyeInWater == 0 && nightAmt > 0.02) {

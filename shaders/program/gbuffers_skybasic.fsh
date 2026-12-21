@@ -21,6 +21,7 @@ uniform vec3 fogColor;
 uniform vec3 skyColor;
 uniform vec3 sunPosition;
 uniform vec3 cameraPosition;
+uniform float rainStrength;
 
 in vec4 glcolor;
 in float vStarId;
@@ -33,9 +34,7 @@ vec3 screenToView(vec2 uv) {
 
 #ifdef ICE_HALO
 
-uniform float rainStrength;
-
-const float HALO_ANG = 22.1;
+    const float HALO_ANG = 22.1;
 const float HALO_HALF = 1.15;
 const float HALO_BRIGHT = 0.12;
 
@@ -128,12 +127,12 @@ void main() {
         }
         float core = 1.0 - smoothstep(0.02, 0.25, d2);
 #if DIM_MODDED
-        color = vec4(glcolor.rgb * core, 1.0);
+        color = vec4(glcolor.rgb * core * (1.0 - rainStrength * 0.92), 1.0);
 #else
         vec3 starCol = mix(vec3(1.0, 0.98, 0.92), vec3(0.75, 0.82, 1.0), vStarId);
         starCol *= glcolor.rgb;
         float twinkle = 0.80 + 0.20 * hash01(vStarId * 7.31 + frameTimeCounter * 0.35);
-        color = vec4(starCol * core * twinkle, 1.0);
+        color = vec4(starCol * core * twinkle * (1.0 - rainStrength * 0.92), 1.0);
 #endif
         mask = vec4(0.0);
         return;
@@ -147,15 +146,18 @@ void main() {
 #if DIM_SKY_PLAIN
     vec3 sky = skyColor;
 #elif DIM_SKY_LAVA
-    vec3 sky = endLavaSky(wdir, frameTimeCounter);
+    int pal = activeFlagPalette(sunElevation(gbufferModelViewInverse, sunPosition));
+    vec3 sky = endAuroraSky(wdir, frameTimeCounter, pal);
 #elif DIM_SKY_HAZE
     int pal = activeFlagPalette(sunElevation(gbufferModelViewInverse, sunPosition));
     vec3 sky = pow(netherSky(wdir, fogColor, cameraPosition + wdir * 160.0, pal), vec3(1.0 / 2.2));
 #else
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
     int pal = activeFlagPalette(sunY);
+    vec3 sunDirW = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
 
-    vec3 sky = skyDome(wdir, pal, sunY, fogColor);
+    vec3 sky = skyDome(wdir, sunDirW, pal, sunY, fogColor);
+    sky = skyWeather(sky, wdir, sunY, rainStrength);
 
 #ifdef ICE_HALO
     sky += iceHalo(wdir, pal);

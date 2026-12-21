@@ -287,6 +287,19 @@ void main() {
     vec3 lmap = lmapSmooth(lightmap, lmcoord, pal);
     color.rgb *= lmap;
 
+#if DIM_END
+    if (mat == 10102) {
+        color.rgb = flagTintLuma(color.rgb, pal, worldPos, 1.35, flagTintAmount(0.38));
+    }
+    if (mat == 10103) {
+        vec3 worldNormal = normalize((gbufferModelViewInverse * vec4(normalize(normal), 0.0)).xyz);
+        vec3 eyeDir = normalize((gbufferModelViewInverse * vec4(-viewPos, 0.0)).xyz);
+        float rim = pow(1.0 - clamp(abs(dot(worldNormal, eyeDir)), 0.0, 1.0), 2.4);
+        vec3 rimHue = flagReadableColor(pal, flagFieldAt(worldPos, 1.15), 0.30);
+        color.rgb += rimHue * (0.030 + rim * 0.50);
+    }
+#endif
+
 #ifdef REDSTONE_PRIDE
     if (mat == 10069) {
         float wirePow = clamp((glcolor.r - 0.4) / 0.6, 0.0, 1.0);
@@ -313,8 +326,8 @@ void main() {
     }
 
     #if DIM_OVERWORLD
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.0), 0.0, 1.0), 2.0);
-    float night = 1.0 - smoothstep(-0.12, 0.0, sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
 
     color.rgb *= 1.0 + twilight * vec3(0.06, 0.02, -0.05);
     color.rgb *= 1.0 - night * vec3(0.08, 0.06, -0.08);

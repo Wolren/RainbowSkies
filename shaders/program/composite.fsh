@@ -453,19 +453,25 @@ void main() {
 
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
     int pal = activeFlagPalette(sunY);
-    float day = smoothstep(-0.02, 0.15, sunY);
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.5), 0.0, 1.0), 1.8);
-    float night = 1.0 - day;
+    float day = skyDayAmount(sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
+    float rainAmt = smoothstep(0.0, 0.85, clamp(rainStrength, 0.0, 1.0));
 
     vec3 viewDir = normalize(screenToView(texcoord, 1.0));
     vec3 wdir = (gbufferModelViewInverse * vec4(viewDir, 0.0)).xyz;
+    vec3 sunDirWorld = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
 
     vec3 moonDirView = normalize(moonPosition);
     vec3 moonDirWorld = normalize((gbufferModelViewInverse * vec4(moonDirView, 0.0)).xyz);
     float moonUp = smoothstep(-0.08, 0.06, moonDirWorld.y);
     float moonPhaseTerm = clamp(0.2 + 0.8 * cos(0.125 * 6.2831853 * float(moonPhase)), 0.0, 1.0);
 
-    float nightFogClock = 1.0 - smoothstep(-0.02, 0.15, sunY);
+    float nightFogClock = night;
+    if (depth < 0.9999 && matID < 4.5 && rainAmt > 0.001) {
+        float skyExpose = 0.35 + 0.65 * smoothstep(0.03, 0.50, clamp(maskTex.a, 0.0, 1.0));
+        scene *= mix(vec3(1.0), vec3(0.82, 0.89, 0.98), rainAmt * (0.35 + 0.40 * day) * skyExpose);
+    }
 
 #if DIM_SKY_PLAIN
     if (depth >= 0.9999 && !isHand && !isParticle && !isDH && max(sceneRaw.r, max(sceneRaw.g, sceneRaw.b)) < 0.25 && cloudMask < 0.5) {
@@ -473,7 +479,7 @@ void main() {
     }
 #elif DIM_SKY_FLAG
     if (depth >= 0.9999 && !isHand && !isParticle && !isDH && max(sceneRaw.r, max(sceneRaw.g, sceneRaw.b)) < 0.25 && cloudMask < 0.5) {
-        scene = domeSpace(skyDome(wdir, pal, sunY, fogColor));
+        scene = domeSpace(skyWeather(skyDome(wdir, sunDirWorld, pal, sunY, fogColor), wdir, sunY, rainStrength));
     }
 #elif DIM_SKY_HAZE
     if (depth >= 0.9999 && !isHand && !isParticle && !isDH && max(sceneRaw.r, max(sceneRaw.g, sceneRaw.b)) < 0.25 && cloudMask < 0.5) {
@@ -481,15 +487,16 @@ void main() {
     }
 #elif DIM_SKY_LAVA
     if (depth >= 0.9999 && !isHand && !isParticle && !isDH && cloudMask < 0.5) {
-        scene = domeSpace(endLavaSky(wdir, frameTimeCounter));
+        scene = domeSpace(endAuroraSky(wdir, frameTimeCounter, pal));
     }
 #endif
 
 #if RS_CELESTIAL_SUN == 1
     if (depth >= 0.9999 && !isHand && !isParticle && !isDH && cloudMask < 0.5) {
-        vec3 cSunW = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
+        vec3 cSunW = sunDirWorld;
         vec3 cMoonW = normalize((gbufferModelViewInverse * vec4(normalize(moonPosition), 0.0)).xyz);
-        scene += celestialSun(wdir, cSunW, sunY) + celestialMoon(wdir, cMoonW, pal);
+        scene += (celestialSun(wdir, cSunW, sunY) + celestialMoon(wdir, cMoonW, pal))
+               * (1.0 - smoothstep(0.10, 0.80, rainStrength) * 0.85);
     }
 #endif
 
@@ -599,6 +606,7 @@ void main() {
                 #endif
             }
             sunVis = mix(vec3(1.0), sunVis, skyGate);
+            sunVis *= mix(1.0, 0.45, rainAmt);
             if (lightFactor > 0.5) {
                 ndlSoft = mix(0.86, 1.0, ndl);
             }
@@ -623,9 +631,25 @@ void main() {
                 scene += spec * sunVis * vec3(1.0, 0.95, 0.85);
             }
         }
+        float wetMask = clamp(wetness, 0.0, 1.0) * smoothstep(0.15, 0.70, clamp(maskTex.a, 0.0, 1.0))
+                      * smoothstep(-0.05, 0.35, worldNormal.y);
+        if (matID < 0.5 && wetMask > 0.001) {
+            float wetTop = smoothstep(0.10, 0.85, worldNormal.y);
+            float wet = wetMask * (0.55 + 0.45 * wetTop);
+            scene *= 1.0 - 0.16 * wet;
+            vec3 wetView = normalize(viewPos);
+            vec3 wetViewRefl = reflect(wetView, n);
+            vec3 wetWorldRefl = normalize((gbufferModelViewInverse * vec4(wetViewRefl, 0.0)).xyz);
+            vec3 wetSky = skyWeather(flagSkyColor(wetWorldRefl, sunDirWorld, pal, sunY, 1.0, fogColor),
+                                     wetWorldRefl, sunY, rainStrength);
+            wetSky = pow(max(wetSky, vec3(0.0)), vec3(2.2));
+            float wetCos = clamp(dot(n, -wetView), 0.0, 1.0);
+            float wetFres = 0.035 + 0.965 * pow(1.0 - wetCos, 5.0);
+            scene += wetSky * (wetFres * wet * 0.42);
+        }
 
 #if DIM_SUN
-        float moonGate = night * moonUp * moonPhaseTerm * (1.0 - rainStrength * 0.5);
+        float moonGate = night * moonUp * moonPhaseTerm * (1.0 - rainStrength * 0.8);
         float skyShare = clamp(maskTex.a, 0.0, 1.0) * skyGate;
         if (moonGate > 0.001 && lightFactor > 0.5 && skyShare > 0.001) {
             vec3 moonShadow = vec3(1.0);
@@ -639,8 +663,8 @@ void main() {
             }
             float moonFace = clamp(dot(worldNormal, moonDirWorld), 0.0, 1.0);
             float moonVis = clamp(dot(moonShadow, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0) * moonFace;
-            float moonT = flagFieldAt(vec3(worldPos.x, 0.0, worldPos.z), 2.2);
-            vec3 moonHue = mix(vec3(1.0), flagNightHue(pal, moonT), NIGHT_PALETTE * 0.75);
+            vec3 moonHue = nightAccentTint(pal, 0.45);
+            moonHue /= max(lightmapLuminance(moonHue), 0.05);
             vec3 bakedLight = max(texture(colortex1, texcoord).rgb, vec3(0.015));
             vec3 moonAlbedo = clamp(scene / bakedLight, vec3(0.0), vec3(1.2));
             scene *= 1.0 - MOONLIGHT_STRENGTH * 0.45 * moonGate * skyShare * (1.0 - moonVis);
@@ -720,14 +744,16 @@ void main() {
 #elif DIM_SKY_HAZE
                 refl = netherSky(rWorld, fogColor, cameraPosition + rWorld * 160.0, pal);
 #elif DIM_SKY_LAVA
-                refl = domeSpace(endLavaSky(rWorld, frameTimeCounter));
+                refl = domeSpace(endAuroraSky(rWorld, frameTimeCounter, pal));
 #else
-                refl = flagSkyColor(rWorld, pal, sunY, 1.0, fogColor);
+                refl = skyWeather(flagSkyColor(rWorld, sunDirWorld, pal, sunY, 1.0, fogColor),
+                                  rWorld, sunY, rainStrength);
 #endif
 #if RS_CELESTIAL_SUN == 1
                 vec3 cSunW = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
                 vec3 cMoonW = normalize((gbufferModelViewInverse * vec4(normalize(moonPosition), 0.0)).xyz);
-                refl += clamp(pow(celestialSun(rWorld, cSunW, sunY) + celestialMoon(rWorld, cMoonW, pal), vec3(1.0 / 2.2)) * 0.45, vec3(0.0), vec3(1.2));
+                refl += clamp(pow(celestialSun(rWorld, cSunW, sunY) + celestialMoon(rWorld, cMoonW, pal), vec3(1.0 / 2.2)) * 0.45, vec3(0.0), vec3(1.2))
+                      * (1.0 - smoothstep(0.10, 0.80, rainStrength) * 0.85);
 #endif
             }
             if (found > 0.5) {
@@ -739,6 +765,38 @@ void main() {
             }
         }
         #endif
+
+#if DIM_SKY_LAVA
+        if (matID < 4.5) {
+            float skyAccess = smoothstep(0.03, 0.45, clamp(maskTex.a, 0.0, 1.0));
+            if (skyAccess > 0.001) {
+                vec3 bakedLight = max(texture(colortex1, texcoord).rgb, vec3(0.03));
+                vec3 rawLinear = pow(max(sceneRaw.rgb, vec3(0.0)), vec3(2.2));
+                vec3 albedoLinear = clamp(rawLinear / bakedLight, vec3(0.0), vec3(1.25));
+                vec3 lightPos = worldPos + cameraPosition;
+                float fA = flagFieldRaw(lightPos, 2.6, frameTimeCounter * 0.0034 * FLAG_FIELD_SPEED);
+#if CLOUD_QUALITY > 12
+                float fB = flagFieldRaw(lightPos + vec3(41.0, 13.0, -29.0), 3.7, -frameTimeCounter * 0.0026 * FLAG_FIELD_SPEED);
+#endif
+                float palette = clamp(END_SKY_PALETTE, 0.0, 1.0);
+                vec3 teal = vec3(0.24, 0.90, 0.72);
+                vec3 hueA = mix(teal, flagReadableColor(pal, fA, 0.25), palette);
+#if CLOUD_QUALITY > 12
+                vec3 hueB = mix(teal, flagReadableColor(pal, fB, 0.25), palette);
+                vec3 lightHue = pow(mix(hueA, hueB, 0.40), vec3(2.2));
+#else
+                vec3 lightHue = pow(hueA, vec3(2.2));
+#endif
+                lightHue /= max(lightmapLuminance(lightHue), 0.05);
+                float face = clamp(worldNormal.y * 0.5 + 0.5, 0.0, 1.0);
+                float handScale = isHand ? 0.60 : 1.0;
+                float skyPower = clamp(END_SKY_BRIGHTNESS, 0.0, 2.0);
+                float lightAmt = skyAccess * mix(0.22, 1.0, face) * handScale
+                               * 0.30 * skyPower * (0.65 + 0.35 * palette);
+                scene += albedoLinear * lightHue * lightAmt;
+            }
+        }
+#endif
 
 
 
@@ -881,7 +939,9 @@ void main() {
         fog = vec3(0.008, 0.012, 0.024);
 #else
         // Biome hue tints horizon.
-        fog = biomeFogTint(fogColor, flagSkyColor(vec3(0.0, 0.02, 0.0), pal, sunY, 1.0, fogColor), sunY);
+        vec3 fogDirWorld = normalize(vec3(wdir.x, 0.02, wdir.z));
+        fog = biomeFogTint(fogColor, flagSkyColor(fogDirWorld, sunDirWorld, pal, sunY, 1.0, fogColor), sunY);
+        fog = skyWeather(fog, fogDirWorld, sunY, rainStrength);
 
 #endif
 #if DIM_SKY_FLAG
@@ -918,7 +978,6 @@ void main() {
                            fbmH(viewDir.xy * 3.0 + vec2(frameTimeCounter * 0.25)));
         scene = mix(scene, lavaCol, clamp(lavaFog, 0.0, 0.97));
     }
-
 
     float pw = 1.0 / viewWidth;
     float ph = 1.0 / viewHeight;

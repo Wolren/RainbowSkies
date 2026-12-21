@@ -64,6 +64,7 @@ void main() {
     vec3 rayDir = rcOctDecode(rayUV);
 
     float rcSunY = sunElevation(gbufferModelViewInverse, sunPosition);
+    vec3 rcSunDir = normalize((gbufferModelViewInverse * vec4(normalize(sunPosition), 0.0)).xyz);
     int rcPal = activeFlagPalette(rcSunY);
 
     vec2 interval = rcIntervalRange(RC_LEVEL);
@@ -80,7 +81,7 @@ void main() {
     }
 #if RC_LEVEL == RC_GI_CASCADE_COUNT - 1
     else {
-        radiance = rcEnvColor(rayDir, rcSunY, rcPal, fogColor);
+        radiance = rcEnvColor(rayDir, rcSunDir, rcSunY, rcPal, fogColor);
     }
 #else
     else {

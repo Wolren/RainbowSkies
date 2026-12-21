@@ -50,8 +50,12 @@ void main() {
     }
 
 #ifdef PALETTE_PARTICLES
-    #if DIM_END == 0
     float fieldScale = max(PARTICLE_GRADIENT_SCALE, 0.05);
+    #if DIM_END
+    vec3 pcol = flagReadableColor(pal, flagFieldAtStatic(worldPos, fieldScale), 0.22);
+    float endLum = clamp(lightmapLuminance(color.rgb) * 1.70, 0.72, 2.4);
+    color.rgb = pcol * endLum;
+    #else
     #if DIM_OVERWORLD
     float field = flagFieldAt(worldPos, fieldScale);
     #else
@@ -66,17 +70,12 @@ void main() {
     }
     pcol *= litGain;
     color.rgb = pcol;
-    #else
-    float twilightE = pow(clamp(1.0 - abs(sunY * 3.0), 0.0, 1.0), 2.0);
-    float nightE = 1.0 - smoothstep(-0.12, 0.0, sunY);
-    color.rgb *= 1.0 + twilightE * vec3(0.06, 0.02, -0.05);
-    color.rgb *= 1.0 - nightE * vec3(0.08, 0.06, -0.08);
     #endif
 #else
     // Off keeps the Nether tint steady.
     #if DIM_NETHER == 0
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.0), 0.0, 1.0), 2.0);
-    float night = 1.0 - smoothstep(-0.12, 0.0, sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
     color.rgb *= 1.0 + twilight * vec3(0.06, 0.02, -0.05);
     color.rgb *= 1.0 - night * vec3(0.08, 0.06, -0.08);
     #endif

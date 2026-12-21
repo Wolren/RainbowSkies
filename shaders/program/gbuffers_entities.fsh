@@ -30,6 +30,9 @@ uniform sampler2D specular;
 uniform int currentRenderedItemId;
 #endif
 
+#define ENTITY_DRAGON 32
+#define ENTITY_SHULKER_BULLET 33
+
 #if defined(CREEPER_CHARGE_PRIDE) || defined(PRIDE_ENTITY_FLAME) || defined(EMISSIVE_MOBS) || defined(PRIDE_TRIMS)
 #define ENTITY_FIELD_SCALE 8.0
 
@@ -113,6 +116,20 @@ void main() {
         color.rgb = prideEntityTint(color.rgb, pal, worldPos, 0.35 * EMISSIVE_MOBS_STRENGTH) * 1.35;
     }
     color.rgb *= lmapH;
+#if DIM_END
+    if (entityId == ENTITY_SHULKER_BULLET) {
+        color.rgb = flagReadableColor(pal, flagFieldAtStatic(worldPos, 8.0), 0.25) * 1.35;
+    }
+    if (entityId == ENTITY_DRAGON) {
+        vec3 worldNormal = normalize((gbufferModelViewInverse * vec4(normalize(normal), 0.0)).xyz);
+        float wing = smoothstep(0.05, 0.65, abs(worldNormal.y));
+        vec3 viewDir = normalize(-viewPos);
+        float graze = pow(1.0 - clamp(abs(dot(normalize(normal), viewDir)), 0.0, 1.0), 1.7);
+        float sheen = (0.07 + 0.20 * graze) * mix(0.22, 1.0, wing);
+        vec3 wingHue = flagReadableColor(pal, flagFieldAt(worldPos, 12.0), 0.25);
+        color.rgb += wingHue * sheen;
+    }
+#endif
     color.rgb = mix(color.rgb, entityColor.rgb, entityColor.a);
 #if defined(ENTITY_TRANSLUCENT_PASS)
     color.a = texel.a * glcolor.a;
@@ -126,8 +143,8 @@ void main() {
     color.a = (texel.a > 0.5) ? 1.0 : texel.a;
 #endif
 
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.0), 0.0, 1.0), 2.0);
-    float night = 1.0 - smoothstep(-0.12, 0.0, sunY);
+    float twilight = skyTwilightAmount(sunY);
+    float night = skyNightAmount(sunY);
 
     color.rgb *= 1.0 + twilight * vec3(0.06, 0.02, -0.05);
     color.rgb *= 1.0 - night * vec3(0.08, 0.06, -0.08);

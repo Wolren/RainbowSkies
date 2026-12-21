@@ -59,7 +59,7 @@ void main() {
     vec3 moonLight = cloudMoonLight(pal, sunY, moonDirWorld, rainStrength);
 
     color = cloudSlab(wdir, sceneDist, cameraPosition.y, sunY, pal, fogColor,
-                      sunDirWorld, moonDirWorld, moonLight, cloudDither(gl_FragCoord.xy));
+                      sunDirWorld, moonDirWorld, moonLight, rainStrength, cloudDither(gl_FragCoord.xy));
 #else
     color = vec4(0.0, 0.0, 0.0, 1.0);
 #endif

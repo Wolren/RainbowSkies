@@ -11,6 +11,7 @@ uniform float viewWidth;
 uniform float viewHeight;
 uniform mat4 gbufferProjectionInverse;
 uniform mat4 gbufferModelViewInverse;
+uniform float rainStrength;
 
 in vec2 texcoord;
 in vec4 glcolor;
@@ -38,7 +39,8 @@ void main() {
 #if DIM_SKY_LAVA
     vec2 uv = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
     vec3 wdir = normalize((gbufferModelViewInverse * vec4(normalize(skytexScreenToView(uv)), 0.0)).xyz);
-    vec3 chamber = endLavaSky(wdir, frameTimeCounter);
+    int pal = activeFlagPalette(sunElevation(gbufferModelViewInverse, sunPosition));
+    vec3 chamber = endAuroraSky(wdir, frameTimeCounter, pal);
     color = vec4(chamber, 1.0);
     mask = vec4(0.0);
 #else
@@ -52,7 +54,7 @@ void main() {
     }
 
     float sunY = sunElevation(gbufferModelViewInverse, sunPosition);
-    float twilight = pow(clamp(1.0 - abs(sunY * 3.5), 0.0, 1.0), 1.8);
+    float twilight = skyTwilightAmount(sunY);
 
     if (renderStage == MC_RENDER_STAGE_SUN) {
         color.rgb *= vec3(1.12, 0.94, 0.78);
@@ -60,6 +62,7 @@ void main() {
     } else if (renderStage == MC_RENDER_STAGE_MOON) {
         color.rgb *= vec3(0.86, 0.92, 1.05);
     }
+    color.rgb *= 1.0 - smoothstep(0.10, 0.80, rainStrength) * 0.88;
     mask = vec4(0.0);
 #endif
 }
